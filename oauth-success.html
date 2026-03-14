@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;">
+    <title>OAuth Success</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo-container" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="logo-icon"
+                    style="mask: url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'></polyline></svg>') center/cover; -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'></polyline></svg>') center/cover;">
+                </div>
+            </div>
+
+            <h1 id="status-title">Authenticating...</h1>
+            <p class="subtitle" id="status-message">Please wait while we verify your credentials.</p>
+
+            <div id="token-display" style="display: none; text-align: left; margin-top: 1.5rem;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Your JWT Token:</p>
+                <div
+                    style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 0.75rem; word-break: break-all; color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.2);">
+                    <span id="token-value"></span>
+                </div>
+
+                <button onclick="window.location.href='index.html'" class="oauth-btn"
+                    style="margin-top: 1.5rem; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #a7f3d0;">
+                    Return to Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Get the token from the URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            const error = urlParams.get('error');
+
+            const titleEl = document.getElementById('status-title');
+            const messageEl = document.getElementById('status-message');
+            const tokenDisplayEl = document.getElementById('token-display');
+            const tokenValueEl = document.getElementById('token-value');
+
+            if (token) {
+                // 2. We successfully received the token
+                // Store it in localStorage so your other API calls can use it
+                localStorage.setItem('jwt_token', token);
+
+                titleEl.textContent = 'Login Successful!';
+                messageEl.textContent = 'You have been authenticated and your token is saved.';
+
+                // For demonstration purposes, we'll display the token
+                tokenDisplayEl.style.display = 'block';
+                tokenValueEl.textContent = token;
+
+                // In a real app, you would probably redirect the user to a dashboard here:
+                // setTimeout(() => { window.location.href = '/dashboard.html'; }, 2000);
+            } else if (error) {
+                // Handle authentication error
+                titleEl.textContent = 'Login Failed';
+                titleEl.style.color = '#ef4444'; // Red
+                messageEl.textContent = `Authentication failed: ${error}`;
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+            } else {
+                // No token and no error in URL
+                titleEl.textContent = 'Invalid Request';
+                titleEl.style.color = '#ef4444';
+                messageEl.textContent = 'No authentication token was found in the URL. Returning to login...';
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+
+</html>
